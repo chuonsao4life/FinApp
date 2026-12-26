@@ -6,6 +6,11 @@
   "engines": {
     "node": ">=22"
   },
+  "browserslist": [
+    "defaults",
+    "iOS >= 14",
+    "Safari >= 14"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

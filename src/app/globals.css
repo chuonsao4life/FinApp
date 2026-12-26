@@ -107,6 +107,7 @@
 
 /* Bottom sheet trên điện thoại, hộp thoại giữa màn hình trên desktop */
 .sheet {
+  max-height: calc(92vh - var(--kb, 0px));
   max-height: calc(92dvh - var(--kb, 0px));
   animation: sheet-in 0.22s ease-out;
 }

@@ -1,6 +1,6 @@
 // Chỉ lưu file tĩnh và trang báo mất mạng.
 // Trang có dữ liệu thu chi và mọi lời gọi API luôn lấy từ mạng, không lưu lại trên máy.
-const CACHE = "chi-tieu-v1";
+const CACHE = "chi-tieu-v2";
 const PRECACHE = ["/offline.html", "/icons/icon-192.png"];
 const MAX_ENTRIES = 150;
 
