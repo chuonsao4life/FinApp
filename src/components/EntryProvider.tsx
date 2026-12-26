@@ -62,6 +62,7 @@ export function EntryProvider({ children }: { children: React.ReactNode }) {
       )}
       {view?.kind === "review" && (
         <ReviewSheet
+          key={view.mode === "edit" ? view.drafts[0]?.id : view.mode}
           initial={view.drafts}
           mode={view.mode}
           sourceText={view.text}

@@ -12,49 +12,75 @@ interface SheetProps {
 
 /** Bottom sheet trên điện thoại, hộp thoại giữa màn hình trên desktop. */
 export function Sheet({ title, onClose, children, footer }: SheetProps) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
   const titleId = useId();
 
   useEffect(() => {
-    const dialog = ref.current!;
-    if (!dialog.open) dialog.showModal();
-    dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
-    document.documentElement.style.overflow = "hidden";
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const container = containerRef.current;
+    panel?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
 
     // iOS không thu nhỏ trang khi bàn phím mở, nên tự đẩy sheet lên trên bàn phím.
     const vv = window.visualViewport;
     const update = () => {
+      if (!container) return;
       const covered = vv ? window.innerHeight - vv.height - vv.offsetTop : 0;
-      dialog.style.setProperty("--kb", `${covered > 80 ? Math.round(covered) : 0}px`);
+      container.style.setProperty("--kb", `${covered > 80 ? Math.round(covered) : 0}px`);
     };
+    update();
     vv?.addEventListener("resize", update);
     vv?.addEventListener("scroll", update);
+
     return () => {
+      window.removeEventListener("keydown", onKeyDown);
       vv?.removeEventListener("resize", update);
       vv?.removeEventListener("scroll", update);
-      document.documentElement.style.overflow = "";
-      dialog.close();
+      document.body.style.overflow = prevOverflow;
     };
   }, []);
 
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      className="sheet rounded-t-3xl bg-plane text-ink"
-      onCancel={(e) => {
-        if (e.target !== e.currentTarget) return;
-        e.preventDefault();
-        onClose();
-      }}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <div
+      ref={containerRef}
+      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center pb-[var(--kb,0px)] md:items-center md:p-4"
     >
-      <div className="flex max-h-[inherit] flex-col">
+      <div
+        aria-hidden
+        onClick={onClose}
+        className="fixed inset-0 bg-black/45"
+      />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="sheet relative z-10 flex w-full max-w-[34rem] flex-col rounded-t-3xl bg-plane text-ink shadow-xl md:rounded-3xl"
+      >
         <header className="flex items-center justify-between pt-3 pr-2 pl-5">
           <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="grid size-11 place-items-center rounded-full text-muted">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng"
+            className="grid size-11 touch-manipulation place-items-center rounded-full text-muted active:bg-raised"
+          >
             <X size={22} />
           </button>
         </header>
@@ -63,6 +89,6 @@ export function Sheet({ title, onClose, children, footer }: SheetProps) {
           <footer className="border-t border-line px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</footer>
         )}
       </div>
-    </dialog>
+    </div>
   );
 }

@@ -105,29 +105,19 @@
   @apply btn bg-bad-soft text-bad-ink;
 }
 
-/* Bottom sheet dựa trên <dialog>: trình duyệt tự lo focus, phím Esc và lớp nền */
+/* Bottom sheet trên điện thoại, hộp thoại giữa màn hình trên desktop */
 .sheet {
-  margin: auto auto 0;
-  width: 100%;
-  max-width: 34rem;
   max-height: calc(92dvh - var(--kb, 0px));
-  transform: translateY(calc(var(--kb, 0px) * -1));
-  opacity: 1;
-  transition: translate 0.25s ease-out, opacity 0.2s;
+  animation: sheet-in 0.22s ease-out;
 }
-.sheet::backdrop {
-  background: rgb(0 0 0 / 0.45);
-}
-@starting-style {
-  .sheet[open] {
-    translate: 0 40%;
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
     opacity: 0;
   }
-}
-@media (min-width: 768px) {
-  .sheet {
-    margin: auto;
-    border-radius: 1.5rem;
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 
